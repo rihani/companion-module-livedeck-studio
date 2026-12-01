@@ -29,6 +29,8 @@ export type ActionsSchema = {
 	ptz_store: { options: { target: string; preset: number } }
 	ptz_move: { options: { target: string; direction: PtzDirection; speed: number } }
 	ptz_zoom: { options: { target: string; direction: ZoomDirection; speed: number } }
+	ptz_zoom_abs: { options: { target: string; percent: number } }
+	cam_flip: { options: { camera: 'studio' | 'satellite' } }
 	show_start: { options: { record: boolean; stream: boolean } }
 	show_next: { options: Record<string, never> }
 	show_step: { options: { index: number } }
@@ -415,6 +417,47 @@ export function UpdateActions(self: LiveDeckInstance): void {
 				const sign = a.options.direction === 'in' ? 1 : a.options.direction === 'out' ? -1 : 0
 				await send({ action: 'ptzZoom', target: String(a.options.target || 'program'), speed: sign * v })
 			},
+		},
+		ptz_zoom_abs: {
+			name: 'PTZ: zoom to (absolute 0–100%)',
+			description:
+				'Moves the PTZ camera to an exact zoom position: 0% = widest, 100% = full tele (NDI absolute zoom). Needs LiveDeck iOS 542 / Android vc259 or later.',
+			options: [
+				targetOpt,
+				{
+					type: 'number',
+					id: 'percent',
+					label: 'Zoom position (%)',
+					default: 50,
+					min: 0,
+					max: 100,
+					range: true,
+					step: 1,
+				},
+			],
+			callback: async (a) => {
+				const pct = Math.max(0, Math.min(100, Number(a.options.percent) || 0))
+				await send({ action: 'ptzZoomAbs', target: String(a.options.target || 'program'), value: pct / 100 })
+			},
+		},
+		cam_flip: {
+			name: 'Flip phone camera',
+			description:
+				"Flips a phone camera on Program between front and back. Studio = the Studio device's own camera (iPhone / iPad, LiveDeck iOS 542+; not on Android). Satellite = the satellite phone on air (iOS and Android).",
+			options: [
+				{
+					type: 'dropdown',
+					id: 'camera',
+					label: 'Camera',
+					choices: [
+						{ id: 'studio', label: "Studio's own camera (iPhone / iPad)" },
+						{ id: 'satellite', label: 'Satellite phone on air' },
+					],
+					default: 'studio',
+				},
+			],
+			callback: async (a) =>
+				send(a.options.camera === 'satellite' ? { action: 'satCamera', action2: 'flip' } : { action: 'camFlip' }),
 		},
 		show_start: {
 			name: 'Run a Show: start',
@@ -1281,7 +1324,7 @@ async function findNamed(
 ): Promise<{ id: string } | undefined> {
 	const name = wanted.trim().toLowerCase()
 	if (!name) return undefined
-	const r = (await self.apiCall('GET', route)) as Record<string, unknown> | undefined
+	const r = await self.apiCall('GET', route)
 	const list = (r?.[key] as { id: string; name?: string; displayName?: string }[] | undefined) ?? []
 	const hit =
 		list.find((x) => String(x.id).toLowerCase() === name) ??

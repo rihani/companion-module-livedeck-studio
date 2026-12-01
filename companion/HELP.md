@@ -25,7 +25,8 @@ More about LiveDeck: [manarlabs.com/apps/livedeck](https://manarlabs.com/apps/li
 - **Switching:** Cue layout, Take layout to Program (with its own or a chosen transition), Take (cued to Program), Cut, Set default transition.
 - **GO LIVE:** GO LIVE / stop (starts or stops every output ticked for GO LIVE, together), GO LIVE: choose what it starts.
 - **Outputs:** Record, Stream (RTMP push), NDI output, HLS pull server. Each can be set to On, Off or Toggle.
-- **PTZ:** Recall preset, Store preset, Pan / tilt (eight directions plus Stop, with a speed), Zoom in / out / stop. The camera is the on-air PTZ camera, a layout's first PTZ camera, or a specific slot (`program:1`, `<layoutId>:2`) in split layouts.
+- **PTZ:** Recall preset, Store preset, Pan / tilt (eight directions plus Stop, with a speed), Zoom in / out / stop, Zoom to (absolute 0–100%: 0 = widest, 100 = full tele; LiveDeck iOS 542 / Android vc259+). The camera is the on-air PTZ camera, a layout's first PTZ camera, or a specific slot (`program:1`, `<layoutId>:2`) in split layouts.
+- **Phone camera:** Flip phone camera (front / back) — the Studio iPhone or iPad's own camera on Program (iOS 542+, not on Android), or the satellite phone on air (iOS and Android).
 - **Audio:** Mute channel, Solo channel, Channel fader, Master fader, Audio follows Program / manual, Monitor audio (the device speaker).
 - **Run a Show:** Start (optionally recording and streaming), Next step, Go to step, End.
 - **Talkback and satellites:** Talkback on / off (hold to talk), Who hears talkback (the satellite on air, all satellites, or one satellite), Message the satellites.
@@ -70,7 +71,7 @@ Layout is on air · Layout is cued · Layout has a source that stopped sending �
 - **Layouts:** one Take button and one Cue button per layout. Green = cued, red = on air, amber = a source in that layout stopped sending. These appear once the connection is up.
 - **Switching:** Take, Cut.
 - **Outputs:** Record (amber if recording with no audio), Stream (amber while connecting), NDI, HLS.
-- **PTZ:** Presets 1–8 on the on-air camera (tap to recall, hold 2 s to store), pan / tilt arrows and zoom (move while held, stop on release).
+- **PTZ:** Presets 1–8 on the on-air camera (tap to recall, hold 2 s to store), pan / tilt arrows and zoom (move while held, stop on release), zoom to Wide / 50% / Tele, and Flip camera (Studio device or satellite).
 - **Run a Show:** Start, Next (shows the step number), End.
 - **Talkback:** Talk (hold), Talk to the satellite on air, Talk to all satellites.
 - **Score:** each team's score button (green while it leads) with +1 / +2 / +3 / -1, the game clock (shows the time, green while running) with reset, next / previous period and shot clock reset, score bug on / off, scoreboard cue / take, one button per score bug, Undo, Swap sides and Final. Look for the **Score** section in the preset list.

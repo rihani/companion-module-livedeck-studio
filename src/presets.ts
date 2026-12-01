@@ -226,6 +226,38 @@ export function UpdatePresets(self: LiveDeckInstance): void {
 		}),
 	)
 
+	const ptzZoomAbs = (
+		[
+			[0, 'ZOOM\nWIDE'],
+			[50, 'ZOOM\n50%'],
+			[100, 'ZOOM\nTELE'],
+		] as const
+	).map(([percent, text]) =>
+		add(`ptz_zoom_abs_${percent}`, {
+			type: 'simple',
+			name: `PTZ zoom to ${percent}%`,
+			keywords: ['camera', 'zoom', 'absolute', 'position'],
+			style: { text, size: '18', color: WHITE, bgcolor: PTZ_BG },
+			steps: press([{ actionId: 'ptz_zoom_abs', options: { target: 'program', percent } }]),
+			feedbacks: [],
+		}),
+	)
+	const camFlip = (
+		[
+			['studio', 'FLIP\nCAMERA', 'Flip camera (Studio device)'],
+			['satellite', 'FLIP\nSAT CAM', 'Flip satellite camera'],
+		] as const
+	).map(([camera, text, name]) =>
+		add(`cam_flip_${camera}`, {
+			type: 'simple',
+			name,
+			keywords: ['camera', 'flip', 'front', 'back', 'selfie', 'phone'],
+			style: { text, size: '14', color: WHITE, bgcolor: PTZ_BG },
+			steps: press([{ actionId: 'cam_flip', options: { camera } }]),
+			feedbacks: [],
+		}),
+	)
+
 	// ---- Run a Show ----
 	const show = [
 		add('show_start', {
@@ -513,6 +545,14 @@ export function UpdatePresets(self: LiveDeckInstance): void {
 				},
 				{ id: 'ptz_move', type: 'simple', name: 'Pan / tilt (hold)', presets: ptzMove },
 				{ id: 'ptz_zoom', type: 'simple', name: 'Zoom (hold)', presets: ptzZoom },
+				{ id: 'ptz_zoom_abs', type: 'simple', name: 'Zoom to position', presets: ptzZoomAbs },
+				{
+					id: 'cam_flip',
+					type: 'simple',
+					name: 'Phone camera',
+					description: 'Flip front / back: the Studio iPhone or iPad camera, or the satellite phone on air.',
+					presets: camFlip,
+				},
 			],
 		},
 		{
