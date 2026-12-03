@@ -70,6 +70,13 @@ export type VariablesSchema = {
 	next_schedule_time: string
 	schedule_countdown: string
 	fb_remember: string
+	yt_state: string
+	yt_status: string
+	yt_signed_in: string
+	yt_channel: string
+	yt_login_state: string
+	yt_code: string
+	yt_privacy: string
 } & LayoutNameVars
 
 export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
@@ -135,6 +142,13 @@ export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
 			name: 'Facebook: who Facebook says sees the current timeline live (empty = Facebook did not say)',
 		},
 		fb_audience_warning: { name: 'Facebook: notice when Facebook narrowed the audience (empty = none)' },
+		yt_state: { name: 'YouTube Live: idle / connecting / waiting / live / failed' },
+		yt_status: { name: 'YouTube Live: status line' },
+		yt_signed_in: { name: 'YouTube: signed in (Yes/No)' },
+		yt_channel: { name: 'YouTube: channel name' },
+		yt_login_state: { name: 'YouTube sign-in: signedOut / waiting / signedIn / failed' },
+		yt_code: { name: 'YouTube sign-in: code to enter at google.com/device (Apple TV, while waiting)' },
+		yt_privacy: { name: 'YouTube: who can watch (public / unlisted / private)' },
 		viewers_total: { name: 'Viewers: watching now, YouTube + Facebook (empty = unknown; one-tap lives only)' },
 		viewers_youtube: { name: 'Viewers: watching on YouTube (empty = unknown or hidden)' },
 		viewers_facebook: { name: 'Viewers: watching on Facebook (empty = unknown)' },
@@ -210,6 +224,16 @@ export function variableValues(s: CompactState): Partial<VariablesSchema> {
 		v.fb_audience_applied = fb.audienceApplied ?? ''
 		v.fb_audience_warning = fb.audienceWarning ?? ''
 		v.fb_remember = fb.askFirst === false ? 'Yes' : 'No'
+	}
+	const yt = s.youtube
+	if (yt) {
+		v.yt_state = yt.state ?? ''
+		v.yt_status = yt.status ?? ''
+		v.yt_signed_in = yt.signedIn ? 'Yes' : 'No'
+		v.yt_channel = yt.channel ?? ''
+		v.yt_login_state = yt.login?.state ?? ''
+		v.yt_code = yt.login?.state === 'waiting' ? (yt.login.userCode ?? '') : ''
+		v.yt_privacy = yt.privacy ?? ''
 	}
 	return v as Partial<VariablesSchema>
 }

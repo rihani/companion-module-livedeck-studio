@@ -93,6 +93,8 @@ export interface CompactState {
 	serverNow?: number
 	/** #206 one-tap Facebook (Apple TV device-code login; same object as GET /api/facebook). Android: not yet. */
 	facebook?: FacebookState
+	/** One-tap YouTube (Apple TV: Google device code; iPhone/iPad/Mac: Google's page; same object as GET /api/youtube). */
+	youtube?: YouTubeState
 	/** Schedules (iOS/Apple TV): the soonest enabled run (start/end = epoch seconds) and the countdown / today's live run. */
 	nextSchedule?: { id: string; name?: string; day?: string; start?: number; end?: number; phase?: string } | null
 	scheduleCountdown?: { id: string; name?: string; day?: string; secondsLeft?: number; running?: boolean } | null
@@ -125,6 +127,31 @@ export interface FacebookState {
 	permalink?: string
 	/** true = GO LIVE asks first (default); false = straight out with the remembered choices */
 	askFirst?: boolean
+}
+
+export interface YouTubeState {
+	configured?: boolean
+	offered?: boolean
+	signedIn?: boolean
+	channel?: string
+	login?: {
+		method?: string
+		state?: string
+		userCode?: string
+		url?: string
+		qrURL?: string
+		expiresIn?: number
+		error?: string
+	}
+	/** public | unlisted | private — what an unattended go-live (Apple TV, API) uses */
+	privacy?: string
+	title?: string
+	description?: string
+	/** idle | connecting | waiting (sending, YouTube not live yet) | live | failed */
+	state?: string
+	status?: string
+	watchURL?: string
+	forcedPrivate?: boolean
 }
 
 /** GO LIVE state; a Studio that does not report it yet counts as live while any output runs. */

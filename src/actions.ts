@@ -51,6 +51,11 @@ export type ActionsSchema = {
 	fb_details: { options: { title: string; description: string } }
 	fb_signout: { options: Record<string, never> }
 	fb_remember: { options: { mode: OnOff } }
+	yt_login: { options: { force: boolean } }
+	yt_login_cancel: { options: Record<string, never> }
+	yt_privacy: { options: { value: string } }
+	yt_details: { options: { title: string; description: string } }
+	yt_signout: { options: Record<string, never> }
 	schedule_cancel_today: { options: Record<string, never> }
 	schedule_enable: { options: { schedule: string; mode: OnOff } }
 	schedule_skip: { options: { schedule: string } }
@@ -1212,6 +1217,64 @@ export function UpdateActions(self: LiveDeckInstance): void {
 			callback: async (a) => {
 				const on = want(a.options.mode, self.state.facebook ? !(self.state.facebook.askFirst ?? true) : undefined)
 				await self.apiCall('POST', '/api/facebook/remember', { on })
+			},
+		},
+		yt_login: {
+			name: 'YouTube: sign in with Google',
+			description:
+				"Apple TV: shows a code + QR on the TV for google.com/device (also in the $(livedeck:yt_code) variable). iPhone/iPad/Mac: opens Google's sign-in page on the device.",
+			options: [{ type: 'checkbox', id: 'force', label: 'Even when signed in (switch account)', default: false }],
+			callback: async (a) => {
+				await self.apiCall('POST', '/api/youtube/login', a.options.force ? { force: true } : undefined)
+			},
+		},
+		yt_login_cancel: {
+			name: 'YouTube: cancel the sign-in code',
+			options: [],
+			callback: async () => {
+				await self.apiCall('POST', '/api/youtube/login/cancel')
+			},
+		},
+		yt_privacy: {
+			name: 'YouTube: who can watch',
+			description:
+				'What the next YouTube live started without a prompt uses (Apple TV, Companion, schedules). A show run uses its own.',
+			options: [
+				{
+					type: 'dropdown',
+					id: 'value',
+					label: 'Who can watch',
+					choices: [
+						{ id: 'public', label: 'Public' },
+						{ id: 'unlisted', label: 'Unlisted' },
+						{ id: 'private', label: 'Private' },
+					],
+					default: 'unlisted',
+				},
+			],
+			callback: async (a) => {
+				await self.apiCall('POST', '/api/youtube/privacy', { value: a.options.value })
+			},
+		},
+		yt_details: {
+			name: 'YouTube: title and description',
+			options: [
+				{ type: 'textinput', id: 'title', label: 'Title', default: '', useVariables: true },
+				{ type: 'textinput', id: 'description', label: 'Description', default: '', useVariables: true },
+			],
+			callback: async (a) => {
+				await self.apiCall('POST', '/api/youtube/details', {
+					title: String(a.options.title ?? ''),
+					description: String(a.options.description ?? ''),
+				})
+			},
+		},
+		yt_signout: {
+			name: 'YouTube: sign out',
+			description: 'Refused while YouTube is on air.',
+			options: [],
+			callback: async () => {
+				await self.apiCall('POST', '/api/youtube/signout')
 			},
 		},
 		schedule_cancel_today: {
