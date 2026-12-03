@@ -1,6 +1,6 @@
 {
 	"name": "companion-module-livedeck-studio",
-	"version": "0.5.0",
+	"version": "0.5.1",
 	"description": "Bitfocus Companion module for LiveDeck (iPad / iPhone / Android vision mixer)",
 	"main": "dist/main.js",
 	"type": "module",

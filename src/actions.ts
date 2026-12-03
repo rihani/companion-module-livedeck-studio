@@ -55,7 +55,7 @@ export type ActionsSchema = {
 	schedule_enable: { options: { schedule: string; mode: OnOff } }
 	schedule_skip: { options: { schedule: string } }
 	show_load: { options: { show: string } }
-	golive_retry: { options: Record<string, never> }
+	golive_retry: { options: { output?: 'failed' | GoLiveOutput } }
 	crew_standby: { options: { person: string } }
 	guest_kick: { options: { guest: string } }
 	fund_add: { options: { amount: number; name: string } }
@@ -443,14 +443,14 @@ export function UpdateActions(self: LiveDeckInstance): void {
 		cam_flip: {
 			name: 'Flip phone camera',
 			description:
-				"Flips a phone camera on Program between front and back. Studio = the Studio device's own camera (iPhone / iPad, LiveDeck iOS 542+; not on Android). Satellite = the satellite phone on air (iOS and Android).",
+				"Flips a phone camera on Program between front and back. Studio = the Studio device's own camera (iPhone / iPad from LiveDeck iOS 542, Android phone / tablet from vc260). Satellite = the satellite phone on air (iOS and Android).",
 			options: [
 				{
 					type: 'dropdown',
 					id: 'camera',
 					label: 'Camera',
 					choices: [
-						{ id: 'studio', label: "Studio's own camera (iPhone / iPad)" },
+						{ id: 'studio', label: "Studio device's own camera (iPhone / iPad / Android)" },
 						{ id: 'satellite', label: 'Satellite phone on air' },
 					],
 					default: 'studio',
@@ -1216,10 +1216,13 @@ export function UpdateActions(self: LiveDeckInstance): void {
 		},
 		schedule_cancel_today: {
 			name: "Schedule: cancel today's scheduled live",
-			description: 'Cancels the scheduled live that is counting down (this time only; the schedule stays on).',
+			description:
+				'Cancels the scheduled live that is counting down (this time only; the schedule stays on). If nothing is counting down it does nothing (the log says so). A run already live keeps going: stop it with GO LIVE.',
 			options: [],
 			callback: async () => {
-				await self.apiCall('POST', '/api/schedules/cancel-today')
+				const r = await self.apiCall('POST', '/api/schedules/cancel-today')
+				if (r && r.cancelled === false)
+					self.log('info', 'Schedule: nothing is counting down, so there was nothing to cancel')
 			},
 		},
 		schedule_enable: {
@@ -1269,10 +1272,23 @@ export function UpdateActions(self: LiveDeckInstance): void {
 		},
 		golive_retry: {
 			name: 'GO LIVE: retry failed outputs',
-			description: 'Retries every output that failed to go live.',
-			options: [],
-			callback: async () => {
-				await self.apiCall('POST', '/api/golive/retry')
+			description:
+				'Retries outputs that failed to go live. Only outputs ticked for GO LIVE are ever restarted: picking one that is not ticked does nothing. Not live yet = starts GO LIVE.',
+			options: [
+				{
+					type: 'dropdown',
+					id: 'output',
+					label: 'Output',
+					choices: [{ id: 'failed', label: 'Every failed output' }, ...GO_LIVE_OUTPUTS],
+					default: 'failed',
+				},
+			],
+			callback: async (a) => {
+				const out = String(a.options.output ?? 'failed')
+				await self.apiCall(
+					'POST',
+					out === 'failed' ? '/api/golive/retry' : `/api/golive/retry/${encodeURIComponent(out)}`,
+				)
 			},
 		},
 		crew_standby: {

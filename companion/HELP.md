@@ -23,17 +23,18 @@ More about LiveDeck: [manarlabs.com/apps/livedeck](https://manarlabs.com/apps/li
 ### Actions
 
 - **Switching:** Cue layout, Take layout to Program (with its own or a chosen transition), Take (cued to Program), Cut, Set default transition.
-- **GO LIVE:** GO LIVE / stop (starts or stops every output ticked for GO LIVE, together), GO LIVE: choose what it starts.
+- **GO LIVE:** GO LIVE / stop (starts or stops every output ticked for GO LIVE, together; stopping, or a GO LIVE where nothing went on air, stops every output it started), GO LIVE: choose what it starts, GO LIVE: retry failed outputs (every failed one, or one output; only outputs ticked for GO LIVE are restarted).
 - **Outputs:** Record, Stream (RTMP push), NDI output, HLS pull server. Each can be set to On, Off or Toggle.
 - **PTZ:** Recall preset, Store preset, Pan / tilt (eight directions plus Stop, with a speed), Zoom in / out / stop, Zoom to (absolute 0–100%: 0 = widest, 100 = full tele; LiveDeck iOS 542 / Android vc259+). The camera is the on-air PTZ camera, a layout's first PTZ camera, or a specific slot (`program:1`, `<layoutId>:2`) in split layouts.
-- **Phone camera:** Flip phone camera (front / back) — the Studio iPhone or iPad's own camera on Program (iOS 542+, not on Android), or the satellite phone on air (iOS and Android).
+- **Phone camera:** Flip phone camera (front / back) — the Studio device's own camera on Program (iPhone / iPad from iOS 542, Android from vc260), or the satellite phone on air (iOS and Android).
 - **Audio:** Mute channel, Solo channel, Channel fader, Master fader, Audio follows Program / manual, Monitor audio (the device speaker).
 - **Run a Show:** Start (optionally recording and streaming), Next step, Go to step, End.
 - **Talkback and satellites:** Talkback on / off (hold to talk), Who hears talkback (the satellite on air, all satellites, or one satellite), Message the satellites.
 - **Program:** Program resolution (480p / 720p / 1080p), Program orientation (landscape / portrait), Auto switch-away when the on-air source drops, and its fallback layout.
 - **Score** (needs a Studio with the Scoreboard): Add points (a negative number takes points off), Set a team's score, Game clock (start / stop / toggle / reset to the period length), Set the game clock (`m:ss`), Period next / previous, Bug on air (show / hide / toggle, for every score bug or one chosen bug), Scoreboard layout (cue / take), Undo, Swap sides, Final, Shot clock (reset / start / stop).
 - **Fundraiser** (needs a Studio with the Fundraiser): Add a donation (amount in whole currency units, optional donor name), Quick donation (10 / 50 / 100 / 500, anonymous), Undo, Correct the totals (raised and/or donors), Show on air / Take off air / Toggle, Show gauge / numbers / both, Look (style A thermometer, B dial, C strip, D tote board, with a theme and bug corner, for the bug, the layout or both), Celebrate.
-- **Raw command (advanced):** any command from the Studio's API docs page (`http://<studio>:<port>/api`), as JSON.
+- **Schedules:** Cancel today's scheduled live (does nothing, and logs it, when nothing is counting down), Turn a schedule on / off, Skip its next run.
+- **Raw command (advanced):** any command from the Studio's API docs page (`http://<studio>:<port>/api`), as JSON. Text cards are addressed by their id from `GET /api/sources` — a fixed id that stays the same when the card's title changes — e.g. `{"action":"updateText","id":"<card id>","title":"Next up"}`.
 
 ### Feedbacks
 
