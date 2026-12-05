@@ -63,6 +63,8 @@ Layout is on air · Layout is cued · Layout has a source that stopped sending �
 | `fund_pct`, `fund_donors`                            | Percent of the goal raised (rounded down), number of donors                              |
 | `fund_latest`, `fund_undo_label`                     | Latest donation (`Fatima A. $100.00`), what Undo would take back                         |
 | `viewers_total`, `viewers_peak`                      | People watching now (YouTube + Facebook) and the peak since the stream started           |
+| `heat_level`, `heat_cpu`                             | Device heat (Normal / Warm / Hot / Critical) and the app CPU % of one core               |
+| `heat_temp`, `heat_status`, `heat_headroom`          | Android only: battery °C, thermal status (None … Shutdown), headroom (1.00 = throttling) |
 | `viewers_youtube`, `viewers_facebook`                | Watching on each platform. Only for lives LiveDeck created (one-tap); blank = unknown    |
 | `layout_count`, `layout_1_name` … `layout_16_name`   | Number of layouts and each layout's name                                                 |
 

@@ -66,6 +66,11 @@ export type VariablesSchema = {
 	viewers_youtube: string
 	viewers_facebook: string
 	viewers_peak: string
+	heat_level: string
+	heat_temp: string
+	heat_status: string
+	heat_headroom: string
+	heat_cpu: string
 	next_schedule_name: string
 	next_schedule_time: string
 	schedule_countdown: string
@@ -153,6 +158,13 @@ export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
 		viewers_youtube: { name: 'Viewers: watching on YouTube (empty = unknown or hidden)' },
 		viewers_facebook: { name: 'Viewers: watching on Facebook (empty = unknown)' },
 		viewers_peak: { name: 'Viewers: peak total since the stream started (empty = unknown)' },
+		heat_level: { name: 'Device heat: Normal / Warm / Hot / Critical (empty = older Studio)' },
+		heat_temp: { name: 'Device heat: battery temperature °C (Android only; empty on Apple)' },
+		heat_status: { name: 'Device heat: Android thermal status (None … Shutdown; empty on Apple)' },
+		heat_headroom: {
+			name: 'Device heat: thermal headroom, 10 s forecast (Android 11+; 1.00 = throttling; empty = unknown)',
+		},
+		heat_cpu: { name: 'Device heat: app CPU % of one core (can exceed 100)' },
 		next_schedule_name: { name: 'Schedule: name of the next scheduled live (empty = none)' },
 		next_schedule_time: { name: 'Schedule: when the next scheduled live starts (e.g. Fri 13:00; empty = none)' },
 		schedule_countdown: {
@@ -202,6 +214,21 @@ export function variableValues(s: CompactState): Partial<VariablesSchema> {
 	v.viewers_youtube = n(s.viewers?.youtube)
 	v.viewers_facebook = n(s.viewers?.facebook)
 	v.viewers_peak = n(s.viewers?.peak)
+	// Debug window heat line (same keys on iOS and Android; tempC / status / headroom are Android-only).
+	const h = s.heat
+	const HEAT_WORD: Record<string, string> = {
+		normal: 'Normal',
+		fair: 'Warm',
+		serious: 'Hot',
+		critical: 'Critical',
+		unknown: 'Unknown',
+	}
+	const cap = (x?: string) => (x ? x.charAt(0).toUpperCase() + x.slice(1) : '')
+	v.heat_level = h?.level ? (HEAT_WORD[h.level] ?? h.level) : ''
+	v.heat_temp = typeof h?.tempC === 'number' && Number.isFinite(h.tempC) ? h.tempC.toFixed(1) : ''
+	v.heat_status = cap(h?.status)
+	v.heat_headroom = typeof h?.headroom === 'number' && Number.isFinite(h.headroom) ? h.headroom.toFixed(2) : ''
+	v.heat_cpu = n(h?.cpu)
 	const ns = s.nextSchedule
 	v.next_schedule_name = ns?.name ?? ''
 	if (ns && typeof ns.start === 'number') {

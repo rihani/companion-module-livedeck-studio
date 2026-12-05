@@ -66,6 +66,9 @@ export interface CompactState {
 	takeStyles?: { id: string; name: string }[]
 	/** Live viewer counts (one-tap YouTube / Facebook only); null = unknown or hidden, never a guessed 0. */
 	viewers?: { youtube?: number | null; facebook?: number | null; total?: number | null; peak?: number | null }
+	/** Debug window heat line (2026-12-06): level normal|fair|serious|critical|unknown, cpu = app % of one core, since = epoch ms;
+	 *  Android also tempC (battery °C), status (none…shutdown), headroom (10 s forecast, 1.0 = throttling). */
+	heat?: { level?: string; cpu?: number; since?: number; tempC?: number; status?: string; headroom?: number }
 	/** GO LIVE (iOS 2026-09-30+; Android adds it to the event stream later — see liveNow()). */
 	isLive?: boolean
 	liveSince?: string | number | null
