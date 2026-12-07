@@ -17,7 +17,7 @@ gh release view "v$V" >/dev/null 2>&1 || gh release create "v$V" "$T" --title "L
 Install: Companion 4.3+ → Modules → Import module package → $T."
 scp -q -i $KEY "$T" $H:/tmp/ && ssh -i $KEY $H "sudo mv /tmp/$T $D/ && sudo chmod 644 $D/$T && cd $D && ls -t livedeck-studio-[0-9]*.tgz | tail -n +3 | xargs -r sudo rm -f && ls $D"
 curl -sfo /dev/null "https://manarlabs.com/dl/livedeck/companion/$T" || { echo "download check failed"; exit 1; }
-sed -i '' -E "s#livedeck-studio-[0-9]+\.[0-9]+\.[0-9]+\.tgz#$T#g" "$SITE/content/docs/livedeck.html" "$SITE/lib/products.ts"
+sed -i '' -E "s#livedeck-studio-[0-9]+\.[0-9]+\.[0-9]+\.tgz#$T#g" "$SITE"/content/docs/livedeck*.html "$SITE/lib/products.ts"
 (cd "$SITE" && npm run build >/dev/null && rsync -a --rsync-path="sudo rsync" -e "ssh -i $KEY" out/ $H:/opt/shortlisted/web/)
-(cd "$SITE/.." && git add site/content/docs/livedeck.html site/lib/products.ts && git commit -q -m "LiveDeck site: Companion module download $V" || true)
+(cd "$SITE/.." && git add site/content/docs/livedeck*.html site/lib/products.ts && git commit -q -m "LiveDeck site: Companion module download $V" || true)
 curl -s https://manarlabs.com/apps/livedeck/ | grep -q "$T" && echo "published $V: GitHub + manarlabs.com" || { echo "site link check failed"; exit 1; }

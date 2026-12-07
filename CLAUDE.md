@@ -7,7 +7,7 @@ Bitfocus Companion module for the LiveDeck Studio control API (`/api/*`). Repo `
 1. Bump `version` in `package.json`, commit.
 2. `NOTES="what's new" tools/publish.sh` — packages, tags, GitHub release with the .tgz, uploads to
    `manarlabs.com/dl/livedeck/companion/` (keeps the newest 2 builds + the c4 build), points the site's download links
-   (`Shortlisted/site/content/docs/livedeck.html`, `lib/products.ts`) at it, builds and deploys the site, checks both.
+   (`Shortlisted/site/content/docs/livedeck*.html` incl. translations, `lib/products.ts`) at it, builds and deploys the site, checks both.
    No separate site-deploy OK is needed for this (owner: "a given").
 
 - Typecheck: `/usr/bin/env npx tsc --pretty false -p tsconfig.build.json --noEmit` (rtk-wrapped tsc hid errors).
