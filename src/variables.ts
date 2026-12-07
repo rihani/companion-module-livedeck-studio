@@ -71,6 +71,8 @@ export type VariablesSchema = {
 	heat_status: string
 	heat_headroom: string
 	heat_cpu: string
+	app_lang: string
+	app_lang_choice: string
 	next_schedule_name: string
 	next_schedule_time: string
 	schedule_countdown: string
@@ -165,6 +167,10 @@ export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
 			name: 'Device heat: thermal headroom, 10 s forecast (Android 11+; 1.00 = throttling; empty = unknown)',
 		},
 		heat_cpu: { name: 'Device heat: app CPU % of one core (can exceed 100)' },
+		app_lang: {
+			name: 'App language shown on the Studio (en, ar, de, es, fr, hi, id, it, pt, tr, ur, zh; empty = older Studio)',
+		},
+		app_lang_choice: { name: 'Settings › Language on the Studio: system or the picked code (e.g. pt-BR, zh-Hans)' },
 		next_schedule_name: { name: 'Schedule: name of the next scheduled live (empty = none)' },
 		next_schedule_time: { name: 'Schedule: when the next scheduled live starts (e.g. Fri 13:00; empty = none)' },
 		schedule_countdown: {
@@ -229,6 +235,8 @@ export function variableValues(s: CompactState): Partial<VariablesSchema> {
 	v.heat_status = cap(h?.status)
 	v.heat_headroom = typeof h?.headroom === 'number' && Number.isFinite(h.headroom) ? h.headroom.toFixed(2) : ''
 	v.heat_cpu = n(h?.cpu)
+	v.app_lang = s.lang ?? ''
+	v.app_lang_choice = s.langChoice ?? ''
 	const ns = s.nextSchedule
 	v.next_schedule_name = ns?.name ?? ''
 	if (ns && typeof ns.start === 'number') {

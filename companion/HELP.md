@@ -65,6 +65,7 @@ Layout is on air · Layout is cued · Layout has a source that stopped sending �
 | `viewers_total`, `viewers_peak`                      | People watching now (YouTube + Facebook) and the peak since the stream started           |
 | `heat_level`, `heat_cpu`                             | Device heat (Normal / Warm / Hot / Critical) and the app CPU % of one core               |
 | `heat_temp`, `heat_status`, `heat_headroom`          | Android only: battery °C, thermal status (None … Shutdown), headroom (1.00 = throttling) |
+| `app_lang`, `app_lang_choice`                        | App language shown (en, ar, …) and Settings › Language (system or the picked code)       |
 | `viewers_youtube`, `viewers_facebook`                | Watching on each platform. Only for lives LiveDeck created (one-tap); blank = unknown    |
 | `layout_count`, `layout_1_name` … `layout_16_name`   | Number of layouts and each layout's name                                                 |
 

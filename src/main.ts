@@ -252,6 +252,11 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 		// Fundraiser: same rule, an event without `fund` keeps the last campaign.
 		if (s.fund && s.fund.fund) this.fund = s.fund
 		if (Array.isArray(s.fundSkins)) this.fundSkins = s.fundSkins
+		// App language (full state only): an event without `lang` keeps the last value.
+		if (s.lang === undefined && this.state) {
+			s.lang = this.state.lang
+			s.langChoice = this.state.langChoice
+		}
 		this.state = s
 		if (!this.gotFirstState) {
 			this.gotFirstState = true
