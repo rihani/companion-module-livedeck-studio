@@ -486,6 +486,30 @@ export function UpdatePresets(self: LiveDeckInstance): void {
 		fundBtn('fund_celebrate', 'Celebrate', 'CELE-\nBRATE', 'fund_celebrate', {}),
 	]
 
+	// ---- Automations v2: one button per Button automation (connect to the Studio to see them) ----
+	const AUTO_GLYPH: Record<string, string> = {
+		bolt: '⚡',
+		'star.fill': '★',
+		'bell.fill': '🔔',
+		'flag.fill': '⚑',
+		'play.fill': '▶',
+		'megaphone.fill': '📣',
+		'camera.fill': '📷',
+		'music.note': '♪',
+		'heart.fill': '♥',
+		sparkles: '✨',
+	}
+	const autoButtons = self.autoButtons.map((b) =>
+		add(`auto_press_${b.id}`, {
+			type: 'simple',
+			name: `Automation: ${b.name}`,
+			keywords: ['automation', 'button', 'macro'],
+			style: { text: `${AUTO_GLYPH[b.icon] ?? '⚡'}\n${b.name}`, size: 'auto', color: BLACK, bgcolor: AMBER },
+			steps: press([{ actionId: 'automation_press', options: { rule: b.id } }]),
+			feedbacks: [],
+		}),
+	)
+
 	const structure: CompanionPresetSection<ModuleSchema>[] = [
 		{
 			id: 'golive',
@@ -613,6 +637,20 @@ export function UpdatePresets(self: LiveDeckInstance): void {
 					description:
 						'The first button shows the amount raised and percent of the goal (amber, green, blue as the minimum, goal and stretch goal are reached; display only).',
 					presets: fundTotals,
+				},
+			],
+		},
+		{
+			id: 'automations',
+			name: 'Automations',
+			definitions: [
+				{
+					id: 'auto_buttons',
+					type: 'simple',
+					name: 'Button automations',
+					description:
+						'One button per Button automation in the Studio (When = Button). Pressing runs it like its tile: If conditions and cooldown are checked. Connect to the Studio to see them.',
+					presets: autoButtons,
 				},
 			],
 		},

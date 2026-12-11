@@ -62,6 +62,7 @@ export type ActionsSchema = {
 	show_load: { options: { show: string } }
 	golive_retry: { options: { output?: 'failed' | GoLiveOutput } }
 	automation_run: { options: { rule: string; dry: boolean } }
+	automation_press: { options: { rule: string } }
 	automation_enable: { options: { rule: string; mode: OnOff } }
 	automation_cancel: { options: Record<string, never> }
 	crew_standby: { options: { person: string } }
@@ -1370,6 +1371,27 @@ export function UpdateActions(self: LiveDeckInstance): void {
 				const rule = String(a.options.rule ?? '').trim()
 				if (!rule) return
 				await self.apiCall('POST', `/api/automation/run/${encodeURIComponent(rule)}${a.options.dry ? '?dry=1' : ''}`)
+			},
+		},
+		// Automations v2 (API 1.14): a Button automation = the tile on the Studio; If conditions + cooldown are checked.
+		automation_press: {
+			name: 'Automation: press a button',
+			description:
+				'Presses a Button automation, the same as tapping its tile in the Studio\u2019s Skins row: its If conditions and cooldown are checked (it may not run), and anything that stops a live output still counts down 30 s with Cancel on the Studio.',
+			options: [
+				{
+					type: 'dropdown',
+					id: 'rule',
+					label: 'Button automation (or type a name / id)',
+					choices: self.autoButtons.map((b) => ({ id: b.id, label: b.name })),
+					default: self.autoButtons[0]?.id ?? '',
+					allowCustom: true,
+				},
+			],
+			callback: async (a) => {
+				const rule = String(a.options.rule ?? '').trim()
+				if (!rule) return
+				await self.apiCall('POST', `/api/automation/press/${encodeURIComponent(rule)}`)
 			},
 		},
 		automation_enable: {

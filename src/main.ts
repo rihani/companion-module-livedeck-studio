@@ -39,6 +39,9 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 	/** Fundraiser state, kept across partial events. */
 	fund: FundState = {}
 	fundSkins: FundSkin[] = []
+	/** Automations v2 (API 1.14): the Button rules the Studio shows as tiles now, from GET /api/automation `buttons`. */
+	autoButtons: { id: string; name: string; icon: string }[] = []
+	private autoTimer: NodeJS.Timeout | null = null
 	private scoreText: Record<string, string> = {}
 	private scoreTimer: NodeJS.Timeout | null = null
 	private defSig = ''
@@ -56,6 +59,8 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 		this.updateStatus(InstanceStatus.Connecting)
 		this.connect()
 		this.scoreTimer = setInterval(() => this.tickScore(), 250)
+		// Button automations change in the app (not in the compact state): re-read the list every 15 s.
+		this.autoTimer = setInterval(() => void this.refreshAutoButtons(), 15000)
 	}
 
 	async configUpdated(config: LiveDeckConfig, secrets: LiveDeckSecrets): Promise<void> {
@@ -77,6 +82,10 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 		}
 		if (this.staleTimer) {
 			clearInterval(this.staleTimer)
+		}
+		if (this.autoTimer) {
+			clearInterval(this.autoTimer)
+			this.autoTimer = null
 			this.staleTimer = null
 		}
 	}
@@ -277,6 +286,7 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 			this.defSig = sig
 			this.publishDefinitions()
 			void this.refreshPtzCameras()
+			void this.refreshAutoButtons()
 		}
 		this.setVariableValues(variableValues(s))
 		this.pushScoreVars()
@@ -310,6 +320,24 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 			if (changed) UpdateActions(this)
 		} catch (e) {
 			this.log('debug', `PTZ camera list unavailable: ${(e as Error).message}`)
+		}
+	}
+
+	/** Button automations for the automation_press dropdown + one preset each (older Studios: no `buttons` = none). */
+	private async refreshAutoButtons(): Promise<void> {
+		const api = this.api
+		if (!api) return
+		try {
+			const r = (await api.request('GET', '/api/automation')) as {
+				buttons?: { id: string; name: string; icon?: string }[]
+			}
+			const list = (r.buttons ?? []).map((b) => ({ id: b.id, name: b.name, icon: b.icon ?? 'bolt' }))
+			if (JSON.stringify(list) === JSON.stringify(this.autoButtons)) return
+			this.autoButtons = list
+			UpdateActions(this)
+			UpdatePresets(this)
+		} catch (e) {
+			this.log('debug', `Automation buttons unavailable: ${(e as Error).message}`)
 		}
 	}
 
