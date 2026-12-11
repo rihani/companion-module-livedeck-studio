@@ -330,8 +330,14 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 		try {
 			const r = (await api.request('GET', '/api/automation')) as {
 				buttons?: { id: string; name: string; icon?: string }[]
+				showButtons?: { id: string; name: string; icon?: string }[]
 			}
-			const list = (r.buttons ?? []).map((b) => ({ id: b.id, name: b.name, icon: b.icon ?? 'bolt' }))
+			// API 1.15: `buttons` = what is pressable now (Studio buttons pause while a Show runs); `showButtons` = the loaded
+			// Show's buttons (pressable once it starts). Offer both so a Show's preset exists before START SHOW.
+			const seen = new Set<string>()
+			const list = [...(r.buttons ?? []), ...(r.showButtons ?? [])]
+				.filter((b) => (seen.has(b.id) ? false : (seen.add(b.id), true)))
+				.map((b) => ({ id: b.id, name: b.name, icon: b.icon ?? 'bolt' }))
 			if (JSON.stringify(list) === JSON.stringify(this.autoButtons)) return
 			this.autoButtons = list
 			UpdateActions(this)

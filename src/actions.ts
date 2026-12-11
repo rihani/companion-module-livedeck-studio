@@ -65,6 +65,7 @@ export type ActionsSchema = {
 	automation_press: { options: { rule: string } }
 	automation_enable: { options: { rule: string; mode: OnOff } }
 	automation_cancel: { options: Record<string, never> }
+	automation_stop: { options: { rule: string } }
 	crew_standby: { options: { person: string } }
 	guest_kick: { options: { guest: string } }
 	fund_add: { options: { amount: number; name: string } }
@@ -1429,6 +1430,30 @@ export function UpdateActions(self: LiveDeckInstance): void {
 			options: [],
 			callback: async () => {
 				await self.apiCall('POST', '/api/automation/cancel')
+			},
+		},
+		// Automations round 2 (API 1.15): the live panel's Stop.
+		automation_stop: {
+			name: 'Automation: stop a running automation',
+			description:
+				'Stops an automation that is running now (by name or id; empty = every running automation): the rest of its steps do not run. Studio automations pause by themselves while a Show runs; a Show\u2019s automations run only while it runs.',
+			options: [
+				{
+					type: 'textinput',
+					id: 'rule',
+					label: 'Automation name or id (empty = all running)',
+					default: '',
+					useVariables: true,
+				},
+			],
+			callback: async (a) => {
+				const name = String(a.options.rule ?? '').trim()
+				let id = name
+				if (name) {
+					const r = await self.apiCall('GET', `/api/automation/${encodeURIComponent(name)}`)
+					id = (r?.rule as { id?: string } | undefined)?.id ?? name
+				}
+				await self.apiCall('POST', id ? `/api/automation/stop/${encodeURIComponent(id)}` : '/api/automation/stop')
 			},
 		},
 		crew_standby: {
