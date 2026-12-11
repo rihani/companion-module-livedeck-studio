@@ -61,6 +61,9 @@ export type ActionsSchema = {
 	schedule_skip: { options: { schedule: string } }
 	show_load: { options: { show: string } }
 	golive_retry: { options: { output?: 'failed' | GoLiveOutput } }
+	automation_run: { options: { rule: string; dry: boolean } }
+	automation_enable: { options: { rule: string; mode: OnOff } }
+	automation_cancel: { options: Record<string, never> }
 	crew_standby: { options: { person: string } }
 	guest_kick: { options: { guest: string } }
 	fund_add: { options: { amount: number; name: string } }
@@ -1352,6 +1355,58 @@ export function UpdateActions(self: LiveDeckInstance): void {
 					'POST',
 					out === 'failed' ? '/api/golive/retry' : `/api/golive/retry/${encodeURIComponent(out)}`,
 				)
+			},
+		},
+		// Automations v1 (app 1.3.x, API 1.13): rules live in the app (Settings → Advanced → Automations / web remote).
+		automation_run: {
+			name: 'Automation: run now',
+			description:
+				'Runs an automation by name or id (conditions are not checked; anything that stops a live output still counts down 30 s with Cancel on the Studio). "Test without doing it" only logs what would happen.',
+			options: [
+				{ type: 'textinput', id: 'rule', label: 'Automation name or id', default: '', useVariables: true },
+				{ type: 'checkbox', id: 'dry', label: 'Test without doing it', default: false },
+			],
+			callback: async (a) => {
+				const rule = String(a.options.rule ?? '').trim()
+				if (!rule) return
+				await self.apiCall('POST', `/api/automation/run/${encodeURIComponent(rule)}${a.options.dry ? '?dry=1' : ''}`)
+			},
+		},
+		automation_enable: {
+			name: 'Automation: turn on / off',
+			description: 'Turns an automation on or off (by name or id).',
+			options: [
+				{ type: 'textinput', id: 'rule', label: 'Automation name or id', default: '', useVariables: true },
+				{
+					type: 'dropdown',
+					id: 'mode',
+					label: 'Mode',
+					choices: [
+						{ id: 'toggle', label: 'Toggle' },
+						{ id: 'on', label: 'On' },
+						{ id: 'off', label: 'Off' },
+					],
+					default: 'toggle',
+				},
+			],
+			callback: async (a) => {
+				const rule = String(a.options.rule ?? '').trim()
+				if (!rule) return
+				let on = a.options.mode === 'on'
+				if (a.options.mode === 'toggle') {
+					const r = await self.apiCall('GET', `/api/automation/${encodeURIComponent(rule)}`)
+					on = !((r?.rule as { enabled?: boolean } | undefined)?.enabled ?? false)
+				}
+				await self.apiCall('POST', `/api/automation/${encodeURIComponent(rule)}/enable?on=${on ? 1 : 0}`)
+			},
+		},
+		automation_cancel: {
+			name: 'Automation: cancel the stop countdown',
+			description:
+				'Cancels every automation countdown that is about to stop a live output (the rest of that automation does not run).',
+			options: [],
+			callback: async () => {
+				await self.apiCall('POST', '/api/automation/cancel')
 			},
 		},
 		crew_standby: {
