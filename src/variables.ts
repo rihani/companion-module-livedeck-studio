@@ -75,6 +75,8 @@ export type VariablesSchema = {
 	x32_status: string
 	mqtt_status: string
 	last_osc: string
+	x32_writes_allowed: string
+	x32_muted: string
 	app_lang: string
 	app_lang_choice: string
 	next_schedule_name: string
@@ -178,6 +180,12 @@ export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
 		mqtt_status: { name: 'Automations › Connections: MQTT broker status (e.g. Connected to broker.local; Off)' },
 		last_osc: {
 			name: 'Automations › Connections: last OSC message the Studio received (e.g. /cue/go 1 from 192.168.1.20)',
+		},
+		x32_writes_allowed: {
+			name: 'Automations › X32: may LiveDeck’s “X32: mute / unmute” step change this desk (yes / no; empty = older Studio)',
+		},
+		x32_muted: {
+			name: 'Automations › X32: what LiveDeck read as muted on the desk (e.g. Ch 03 · Choir, Bus 01 · Outside; “none”)',
 		},
 		app_lang: {
 			name: 'App language shown on the Studio (en, ar, de, es, fr, hi, id, it, pt, tr, ur, zh; empty = older Studio)',
@@ -292,13 +300,25 @@ export function connectionVariableValues(r: {
 	x32Status?: AutoConnStatus
 	mqttStatus?: AutoConnStatus
 	lastOSC?: { text?: string; address?: string; from?: string } | null
+	x32?: AutoX32 | null
 }): Partial<VariablesSchema> {
 	const t = (x?: AutoConnStatus) => x?.text ?? ''
 	const l = r.lastOSC
+	const x = r.x32
+	// a24 (API 1.23): read-only status. Companion has NO X32 mute action on purpose: LiveDeck changes a desk only through an
+	// automation's "X32: mute / unmute" step, on a desk the user allowed, with read-back (Companion can talk to the desk itself).
+	const muted = (x?.targets ?? []).filter((g) => g.muted === true).map((g) => (g.name ? `${g.label ?? g.id} · ${g.name}` : (g.label ?? g.id)))
 	return {
 		osc_status: t(r.oscStatus),
 		x32_status: t(r.x32Status),
 		mqtt_status: t(r.mqttStatus),
 		last_osc: l ? `${l.text ?? l.address ?? ''}${l.from ? ` from ${l.from}` : ''}` : '',
+		x32_writes_allowed: x && typeof x.writesAllowed === 'boolean' ? (x.writesAllowed ? 'yes' : 'no') : '',
+		x32_muted: x && x.connected && x.targets ? (muted.length ? muted.join(', ') : 'none') : '',
 	}
+}
+export type AutoX32 = {
+	connected?: boolean
+	writesAllowed?: boolean
+	targets?: { id: string; label?: string; name?: string; muted?: boolean | null }[]
 }
