@@ -77,6 +77,15 @@ export type VariablesSchema = {
 	last_osc: string
 	x32_writes_allowed: string
 	x32_muted: string
+	mixers_status: string
+	mixer1_name: string
+	mixer1_status: string
+	mixer2_name: string
+	mixer2_status: string
+	mixer3_name: string
+	mixer3_status: string
+	mixer4_name: string
+	mixer4_status: string
 	app_lang: string
 	app_lang_choice: string
 	next_schedule_name: string
@@ -186,6 +195,25 @@ export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
 		},
 		x32_muted: {
 			name: 'Automations › X32: what LiveDeck read as muted on the desk (e.g. Ch 03 · Choir, Bus 01 · Outside; “none”)',
+		},
+		mixers_status: {
+			name: 'Automations › Mixers: every X32 / M32 mixer and its status (e.g. Masjid X32: connected · Hall M32: offline; empty = none or older Studio)',
+		},
+		mixer1_name: { name: 'Automations › Mixers: name of mixer 1 (empty = no mixer 1)' },
+		mixer1_status: {
+			name: 'Automations › Mixers: status of mixer 1 (connected, offline, off, connecting; empty = no mixer 1)',
+		},
+		mixer2_name: { name: 'Automations › Mixers: name of mixer 2 (empty = no mixer 2)' },
+		mixer2_status: {
+			name: 'Automations › Mixers: status of mixer 2 (connected, offline, off, connecting; empty = no mixer 2)',
+		},
+		mixer3_name: { name: 'Automations › Mixers: name of mixer 3 (empty = no mixer 3)' },
+		mixer3_status: {
+			name: 'Automations › Mixers: status of mixer 3 (connected, offline, off, connecting; empty = no mixer 3)',
+		},
+		mixer4_name: { name: 'Automations › Mixers: name of mixer 4 (empty = no mixer 4)' },
+		mixer4_status: {
+			name: 'Automations › Mixers: status of mixer 4 (connected, offline, off, connecting; empty = no mixer 4)',
 		},
 		app_lang: {
 			name: 'App language shown on the Studio (en, ar, de, es, fr, hi, id, it, pt, tr, ur, zh; empty = older Studio)',
@@ -301,14 +329,39 @@ export function connectionVariableValues(r: {
 	mqttStatus?: AutoConnStatus
 	lastOSC?: { text?: string; address?: string; from?: string } | null
 	x32?: AutoX32 | null
+	/** a26 (API 1.24, several mixers): automations.mixers[] */
+	mixers?: { name?: string; status?: AutoConnStatus }[] | null
 }): Partial<VariablesSchema> {
 	const t = (x?: AutoConnStatus) => x?.text ?? ''
 	const l = r.lastOSC
 	const x = r.x32
 	// a24 (API 1.23): read-only status. Companion has NO X32 mute action on purpose: LiveDeck changes a desk only through an
 	// automation's "X32: mute / unmute" step, on a desk the user allowed, with read-back (Companion can talk to the desk itself).
-	const muted = (x?.targets ?? []).filter((g) => g.muted === true).map((g) => (g.name ? `${g.label ?? g.id} · ${g.name}` : (g.label ?? g.id)))
+	const muted = (x?.targets ?? [])
+		.filter((g) => g.muted === true)
+		.map((g) => (g.name ? `${g.label ?? g.id} · ${g.name}` : (g.label ?? g.id)))
+	// a26 (API 1.24): several mixers. x32_status stays = the first mixer (automations.x32Status).
+	const word = (st?: string) =>
+		st === 'connected'
+			? 'connected'
+			: st === 'error'
+				? 'offline'
+				: st === 'off'
+					? 'off'
+					: st === 'starting'
+						? 'connecting'
+						: (st ?? '')
+	const ms = (r.mixers ?? []).map((m) => ({ name: m.name ?? '', status: word(m.status?.state) }))
+	const mv: Partial<VariablesSchema> = {
+		mixers_status: ms.map((m) => `${m.name}: ${m.status}`).join(' · '),
+	}
+	for (let i = 1; i <= 4; i++) {
+		const m = ms[i - 1]
+		mv[`mixer${i}_name` as 'mixer1_name'] = m?.name ?? ''
+		mv[`mixer${i}_status` as 'mixer1_status'] = m?.status ?? ''
+	}
 	return {
+		...mv,
 		osc_status: t(r.oscStatus),
 		x32_status: t(r.x32Status),
 		mqtt_status: t(r.mqttStatus),
