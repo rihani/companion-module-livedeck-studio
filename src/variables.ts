@@ -71,6 +71,10 @@ export type VariablesSchema = {
 	heat_status: string
 	heat_headroom: string
 	heat_cpu: string
+	osc_status: string
+	x32_status: string
+	mqtt_status: string
+	last_osc: string
 	app_lang: string
 	app_lang_choice: string
 	next_schedule_name: string
@@ -167,6 +171,14 @@ export function UpdateVariableDefinitions(self: LiveDeckInstance): void {
 			name: 'Device heat: thermal headroom, 10 s forecast (Android 11+; 1.00 = throttling; empty = unknown)',
 		},
 		heat_cpu: { name: 'Device heat: app CPU % of one core (can exceed 100)' },
+		osc_status: {
+			name: 'Automations › Connections: OSC listener status (e.g. Listening on port 8000; Off; empty = older Studio)',
+		},
+		x32_status: { name: 'Automations › Connections: X32 / M32 desk status (e.g. Connected to 192.168.1.50; Off)' },
+		mqtt_status: { name: 'Automations › Connections: MQTT broker status (e.g. Connected to broker.local; Off)' },
+		last_osc: {
+			name: 'Automations › Connections: last OSC message the Studio received (e.g. /cue/go 1 from 192.168.1.20)',
+		},
 		app_lang: {
 			name: 'App language shown on the Studio (en, ar, de, es, fr, hi, id, it, pt, tr, ur, zh; empty = older Studio)',
 		},
@@ -271,4 +283,22 @@ export function variableValues(s: CompactState): Partial<VariablesSchema> {
 		v.yt_privacy = yt.privacy ?? ''
 	}
 	return v as Partial<VariablesSchema>
+}
+
+/** a23 (API 1.22): Automations › Connections status lines, from GET /api/automation (re-read every 15 s with the Button list). */
+export type AutoConnStatus = { state?: string; text?: string }
+export function connectionVariableValues(r: {
+	oscStatus?: AutoConnStatus
+	x32Status?: AutoConnStatus
+	mqttStatus?: AutoConnStatus
+	lastOSC?: { text?: string; address?: string; from?: string } | null
+}): Partial<VariablesSchema> {
+	const t = (x?: AutoConnStatus) => x?.text ?? ''
+	const l = r.lastOSC
+	return {
+		osc_status: t(r.oscStatus),
+		x32_status: t(r.x32Status),
+		mqtt_status: t(r.mqttStatus),
+		last_osc: l ? `${l.text ?? l.address ?? ''}${l.from ? ` from ${l.from}` : ''}` : '',
+	}
 }

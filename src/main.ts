@@ -7,7 +7,13 @@ import { UpdatePresets } from './presets.js'
 import { fundVariableValues, type FundSkin, type FundState } from './fund.js'
 import { scoreVariableValues, type ScoreBoard, type ScoreSkin, type ScoreState } from './score.js'
 import { UpgradeScripts } from './upgrades.js'
-import { UpdateVariableDefinitions, variableValues, type VariablesSchema } from './variables.js'
+import {
+	UpdateVariableDefinitions,
+	variableValues,
+	connectionVariableValues,
+	type AutoConnStatus,
+	type VariablesSchema,
+} from './variables.js'
 
 export type ModuleSchema = {
 	config: LiveDeckConfig
@@ -331,7 +337,13 @@ export default class LiveDeckInstance extends InstanceBase<ModuleSchema> {
 			const r = (await api.request('GET', '/api/automation')) as {
 				buttons?: { id: string; name: string; icon?: string }[]
 				showButtons?: { id: string; name: string; icon?: string }[]
+				oscStatus?: AutoConnStatus
+				x32Status?: AutoConnStatus
+				mqttStatus?: AutoConnStatus
+				lastOSC?: { text?: string; address?: string; from?: string } | null
 			}
+			// a23 (API 1.22): Connections status lines (older Studios: no keys = empty).
+			this.setVariableValues(connectionVariableValues(r))
 			// API 1.15: `buttons` = what is pressable now (Studio buttons pause while a Show runs); `showButtons` = the loaded
 			// Show's buttons (pressable once it starts). Offer both so a Show's preset exists before START SHOW.
 			const seen = new Set<string>()
