@@ -34,6 +34,7 @@ More about LiveDeck: [manarlabs.com/apps/livedeck](https://manarlabs.com/apps/li
 - **Score** (needs a Studio with the Scoreboard): Add points (a negative number takes points off), Set a team's score, Game clock (start / stop / toggle / reset to the period length), Set the game clock (`m:ss`), Period next / previous, Bug on air (show / hide / toggle, for every score bug or one chosen bug), Scoreboard layout (cue / take), Undo, Swap sides, Final, Shot clock (reset / start / stop).
 - **Fundraiser** (needs a Studio with the Fundraiser): Add a donation (amount in whole currency units, optional donor name), Quick donation (10 / 50 / 100 / 500, anonymous), Undo, Correct the totals (raised and/or donors), Show on air / Take off air / Toggle, Show gauge / numbers / both, Look (style A thermometer, B dial, C strip, D tote board, with a theme and bug corner, for the bug, the layout or both), Celebrate.
 - **Schedules:** Cancel today's scheduled live (does nothing, and logs it, when nothing is counting down), Turn a schedule on / off, Skip its next run.
+- **Automations** (needs a Studio with Automations): Run now (by name or id; tick _Test without doing it_ for a dry run), Press a button automation, Turn on / off / toggle, Stop a running automation (empty = all running), Cancel the stop countdown. Companion has no mixer mute action on purpose: LiveDeck changes an X32 / M32 desk only through an automation step.
 - **Raw command (advanced):** any command from the Studio's API docs page (`http://<studio>:<port>/api`), as JSON. Text cards are addressed by their id from `GET /api/sources` — a fixed id that stays the same when the card's title changes — e.g. `{"action":"updateText","id":"<card id>","title":"Next up"}`.
 
 ### Feedbacks
@@ -67,6 +68,10 @@ Layout is on air · Layout is cued · Layout has a source that stopped sending �
 | `heat_temp`, `heat_status`, `heat_headroom`          | Android only: battery °C, thermal status (None … Shutdown), headroom (1.00 = throttling) |
 | `app_lang`, `app_lang_choice`                        | App language shown (en, ar, …) and Settings › Language (system or the picked code)       |
 | `viewers_youtube`, `viewers_facebook`                | Watching on each platform. Only for lives LiveDeck created (one-tap); blank = unknown    |
+| `osc_status`, `x32_status`, `mqtt_status`            | Automations › Connections: OSC listener, X32 / M32 desk and MQTT broker status           |
+| `last_osc`                                           | Last OSC message the Studio received (`/cue/go 1 from 192.168.1.20`)                     |
+| `x32_writes_allowed`, `x32_muted`                    | May automations change the desk (yes / no), what LiveDeck read as muted                  |
+| `mixers_status`, `mixer1_name` … `mixer4_status`     | Every X32 / M32 mixer with its status, and each mixer’s name and status                  |
 | `layout_count`, `layout_1_name` … `layout_16_name`   | Number of layouts and each layout's name                                                 |
 
 ### Presets
@@ -80,6 +85,7 @@ Layout is on air · Layout is cued · Layout has a source that stopped sending �
 - **Talkback:** Talk (hold), Talk to the satellite on air, Talk to all satellites.
 - **Score:** each team's score button (green while it leads) with +1 / +2 / +3 / -1, the game clock (shows the time, green while running) with reset, next / previous period and shot clock reset, score bug on / off, scoreboard cue / take, one button per score bug, Undo, Swap sides and Final. Look for the **Score** section in the preset list.
 - **Fundraiser:** quick +10 / +50 / +100 / +500, the amount raised and percent (amber, green, blue as the minimum, goal and stretch goal are reached), Undo, bug on / off (red while on air) and Celebrate. Look for the **Fundraiser** section in the preset list.
+- **Automations:** one button per button automation on the Studio (amber, with its icon and name). Look for the **Automations** section in the preset list.
 - **Status:** On air (layout name), Health (CPU and health level), Auto switch-away.
 
 ### Troubleshooting
